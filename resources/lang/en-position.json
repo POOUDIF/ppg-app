@@ -1,0 +1,11 @@
+{
+  "name": "Position Name",
+  "department": "Department",
+  "action": "Action",
+  "title": "Position",
+  "msg_delete": "Please confirm that you want to delete this position.",
+  "save": "Save",
+  "cancel": "Cancel",
+  "yes": "YES",
+  "no": "NO"
+}

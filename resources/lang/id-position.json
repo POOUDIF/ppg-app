@@ -1,0 +1,11 @@
+{
+  "name": "Nama Posisi",
+  "department": "Departemen",
+  "action": "Aksi",
+  "title": "Posisi",
+  "msg_delete": "Mohon konfirmasi bahwa Anda ingin menghapus posisi ini.",
+  "save": "Simpan",
+  "cancel": "Batal",
+  "yes": "YA",
+  "no": "TIDAK"
+}

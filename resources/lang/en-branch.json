@@ -1,0 +1,11 @@
+{
+  "name": "Branch Name",
+  "is_head": "Head Office",
+  "action": "Action",
+  "title": "Branhces",
+  "msg_delete": "Please confirm that you want to delete this branch.",
+  "save": "Save",
+  "cancel": "Cancel",
+  "yes": "YES",
+  "no": "NO"
+}

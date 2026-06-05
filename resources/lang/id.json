@@ -1,0 +1,65 @@
+{
+    "add": "Tambah",
+    "branch": "Cabang",
+    "confirm_pw" : "Konfirmasi Kata Sandi",
+    "department": "Departemen",
+    "employees": "Karyawan",
+    "navbar_user" : {
+        "cancel": "Batal",
+        "change_pw" : "Ubah Kata Sandi",
+        "emp_info" : "Data Karyawan",
+        "logout" : "Keluar",
+        "msg_logout": "Anda akan keluar dari aplikasi ini"
+    },
+    "new_pw": "Kata Sandi Baru",
+    "reset": "Reset",
+    "sidebar_admin": {
+        "annual_leave": "Kuota Cuti Tahunan",
+        "attendance_mng": "Manajemen Kehadiran",
+        "attendance_update": "Pembaruan Kehadiran",
+        "branch":"Cabang",
+        "department":"Departemen",
+        "emp_list": "Daftar Karyawan",
+        "employee": "Karyawan",
+        "holiday": "Hari Libur",
+        "leave": "Daftar Cuti",
+        "leave_period": "Periode Cuti Tahunan",
+        "leave_report": "Laporan Cuti",
+        "attendance_report": "Laporan Kehadiran",
+        "overtime": "Daftar Lembur",
+        "permit": "Daftar Izin",
+        "position":"Posisi",
+        "position_hierarchy": "Hirarki Jabatan",
+        "report": "Laporan",
+        "setting": "Pengaturan",
+        "working_hour": "Jam Kerja",
+        "warning_letter": "SP/ST",
+        "agenda_list": "Daftar Agenda"
+    },
+    "sidebar_super": {
+        "app_config": "Pengaturan Aplikasi",
+        "branch_loc": "Lokasi Cabang",
+        "sub_type": "Tipe Pengajuan"
+    },
+    "sidebar_user" : {
+        "approval" : "Persetujuan",
+        "attendance_update" : "Pembaruan Kehadiran",
+        "attendances" : {
+            "attendance" : "Kehadiran",
+            "my_attendance" : "Kehadiran Saya",
+            "permittance" : "Perizinan"
+        },
+        "dashboard" : "Beranda",
+        "leaves" : {
+            "draft" : "Daftar Cuti",
+            "handover" : "Alih Tugas",
+            "leave" : "Cuti",
+            "status" : "Status Cuti"
+        },
+        "overtime" : "Lembur",
+        "subordinate" : "Tim",
+        "unlock_bl" : "Pembukaan Cuti Blok",
+        "warning_letter": "SP/ST"
+    },
+    "submit": "Kirim"
+}

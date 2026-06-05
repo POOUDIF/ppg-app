@@ -1,0 +1,11 @@
+{
+  "name": "Nama Departemen",
+  "alias": "Alias",
+  "action": "Aksi",
+  "title": "Departemen",
+  "msg_delete": "Mohon konfirmasi bahwa Anda ingin menghapus departemen ini.",
+  "save": "Simpan",
+  "cancel": "Batal",
+  "yes": "YA",
+  "no": "TIDAK"
+}

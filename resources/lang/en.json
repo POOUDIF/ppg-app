@@ -1,0 +1,66 @@
+{
+    "add": "Add",
+    "branch": "Branches",
+    "confirm_pw" : "Confirm Password",
+    "department": "Departments",
+    "employees": "Employees",
+    "navbar_user": {
+        "cancel": "Cancel",
+        "change_pw": "Change Password",
+        "emp_info": "Employee Info",
+        "logout": "Logout",
+        "msg_logout": "You will be log out of this apps"
+    },
+    "new_pw": "New Password",
+    "reset": "Reset",
+    "sidebar_admin": {
+        "annual_leave": "Annual Leave Quota",
+        "attendance_mng": "Attendance Management",
+        "attendance_update": "Attendance Update",
+        "branch":"Branch",
+        "department":"Department",
+        "emp_list": "Employee List",
+        "employee": "Employee",
+        "holiday": "Holiday",
+        "leave": "Leave List",
+        "leave_period": "Annual Leave Period",
+        "leave_report": "Leave Report",
+        "attendance_report": "Attendance Report",
+        "overtime": "Overtime List",
+        "permit": "Permit List",
+        "position":"Position",
+        "position_hierarchy": "Position Hierarchy",
+        "report": "Report",
+        "setting": "Settings",
+        "working_hour": "Working Hours",
+        "warning_letter": "Warning Letter",
+        "agenda_list": "Agenda List"
+    },
+    "sidebar_super": {
+        "app_config": "App Config",
+        "branch_loc": "Branch Location",
+        "sub_type": "Submission Type"
+    },
+    "sidebar_user": {
+        "approval": "Approval",
+        "attendance_update": "Attendance Update",
+        "attendances": {
+            "attendance": "Attendance",
+            "my_attendance": "My Attendance",
+            "permittance": "Permittance"
+        },
+        "dashboard": "Dashboard",
+        "leaves": {
+            "draft": "Draft",
+            "handover": "Handover",
+            "leave": "Leave",
+            "status": "Leave Status"
+        },
+        "overtime": "Overtime",
+        "subordinate": "Subordinate",
+        "unlock_bl": "Unlock Block Leave",
+        "warning_letter": "Warning Letter"
+    },
+    "submit": "Submit"
+}
+
