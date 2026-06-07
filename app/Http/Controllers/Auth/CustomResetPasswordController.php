@@ -16,31 +16,31 @@ class CustomResetPasswordController extends Controller
     {
         return Inertia::render('Auth/ResetPassword', [
             '__postUpdate' => 'forget-password.update',
-            'token' => $token
+            'token'        => $token,
         ]);
     }
 
     public function updatePassword(Request $request)
     {
-
         $request->validate([
-            'email' => 'required|email|exists:opis_db.users,email',
-            'password' => 'required|string|min:6|confirmed',
+            'email'                 => 'required|email|exists:users,email',
+            'password'              => 'required|string|min:8|confirmed',
             'password_confirmation' => 'required',
         ]);
 
-        $updatePassword = DB::connection('opis_db')->table('password_resets')
+        $reset = DB::table('password_resets')
             ->where(['email' => $request->email, 'token' => $request->token])
             ->first();
 
-        if (!$updatePassword)
-            return back()->with('error', 'Invalid token!');
+        if (!$reset) {
+            return back()->with('error', 'Token tidak valid atau sudah kadaluarsa.');
+        }
 
-        $user = User::where('email', $request->email)
+        User::where('email', $request->email)
             ->update(['password' => Hash::make($request->password)]);
 
-        DB::connection('opis_db')->table('password_resets')->where(['email' => $request->email])->delete();
+        DB::table('password_resets')->where('email', $request->email)->delete();
 
-        return Redirect::route('login')->with('success', 'Your password has been changed!');
+        return Redirect::route('login')->with('success', 'Password berhasil diubah. Silakan login.');
     }
 }

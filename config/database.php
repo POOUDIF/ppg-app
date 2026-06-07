@@ -62,26 +62,6 @@ return [
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
-        'opis_db' => [
-            'driver' => 'mysql',
-            'url' => env('OPIS_DATABASE_URL'),
-            'host' => env('OPIS_DB_HOST', '127.0.0.1'),
-            'port' => env('OPIS_DB_PORT', '3306'),
-            'database' => env('OPIS_DB_DATABASE', 'forge'),
-            'username' => env('OPIS_DB_USERNAME', 'forge'),
-            'password' => env('OPIS_DB_PASSWORD', ''),
-            'unix_socket' => env('OPIS_DB_SOCKET', ''),
-            'charset' => 'utf8',
-            'collation' => 'utf8_unicode_ci',
-            'prefix' => '',
-            'prefix_indexes' => true,
-            'strict' => env('OPIS_DB_STRICT', false),
-            'engine' => env('DB_ENGINE_OPIS', null),
-            'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
-        ],
-
         'pgsql' => [
             'driver' => 'pgsql',
             'url' => env('DATABASE_URL'),

@@ -2,59 +2,34 @@
 
 namespace App;
 
-use App\Models\Employee;
-use App\Models\EmployeeLevel;
 use App\Models\PushToken;
+use App\Models\Role;
 use App\Models\UserConfig;
 use App\Notifiable as AppNotifiable;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
 use Spatie\Activitylog\Traits\CausesActivity;
-use Tymon\JWTAuth\Contracts\JWTSubject;
 
-class User extends Authenticatable implements JWTSubject
+class User extends Authenticatable
 {
     use AppNotifiable;
     use CausesActivity;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
-
-    protected $connection = 'opis_db';
-    protected $table = 'users';
-
     protected $fillable = [
-        'name', 'email', 'password', 'id_employee', 'role', 'email_verified_at'
+        'name', 'email', 'password', 'role_id', 'wilayah_type', 'wilayah_id', 'is_active',
     ];
 
-    /**
-     * The attributes that should be hidden for arrays.
-     *
-     * @var array
-     */
-    protected $hidden = [
-        'password', 'remember_token',
-    ];
+    protected $hidden = ['password', 'remember_token'];
 
-    /**
-     * The attributes that should be cast to native types.
-     *
-     * @var array
-     */
     protected $casts = [
         'email_verified_at' => 'datetime',
-        'id_ref_apps'       => 'array'
+        'is_active'         => 'boolean',
     ];
 
-    protected $appends = ['roles'];
+    // ─── Relations ───────────────────────────────────────────────
 
-    public function employee()
+    public function role()
     {
-        return $this->belongsTo(Employee::class, 'id_employee', 'id');
+        return $this->belongsTo(Role::class);
     }
 
     public function configs()
@@ -72,72 +47,57 @@ class User extends Authenticatable implements JWTSubject
         return $this->hasMany(PushToken::class);
     }
 
-    public static function getUsersEmployeeInfo()
+    // ─── Role Helpers ─────────────────────────────────────────────
+
+    public function isSuperAdmin(): bool
     {
-        return Self::with(['employee' => function ($query) {
-            return $query->with(['position_now' => function ($position_now) {
-                return $position_now->with(['position' => function ($position) {
-                    return $position->with('department')->first();
-                }])->with('branch')->first();
-            }])->first();
-        }])->with('config')->where('id', auth()->id())->first();
+        return $this->role && $this->role->slug === 'super_admin';
     }
 
-    public static function getUsers($search = null)
+    public function isAdmin(): bool
     {
-        $user = Self::select('*')
-            ->orderBy('id', 'desc');
+        return $this->role && in_array($this->role->slug, ['super_admin', 'admin']);
+    }
 
-        // if ($id) {
-        //     $user->where('email', '!=', $id);
-        // }
+    public function hasRole(string $slug): bool
+    {
+        return $this->role && $this->role->slug === $slug;
+    }
 
+    public function hasLevel(string $level): bool
+    {
+        return $this->role && $this->role->level === $level;
+    }
+
+    public function getRoleSlug(): ?string
+    {
+        return $this->role->slug ?? null;
+    }
+
+    // ─── Wilayah Helpers ─────────────────────────────────────────
+
+    public function wilayah()
+    {
+        if (!$this->wilayah_type || !$this->wilayah_id) return null;
+        return app($this->wilayah_type)::find($this->wilayah_id);
+    }
+
+    // ─── Queries ─────────────────────────────────────────────────
+
+    public static function getUsers(?string $search = null)
+    {
+        $query = static::with('role')->orderBy('name');
         if ($search) {
-            $user->where(function ($query) use ($search) {
-                $query->where('name', 'LIKE', '%' . $search . '%');
-                $query->orWhere('email', 'LIKE', '%' . $search . '%');
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'LIKE', "%{$search}%")
+                  ->orWhere('email', 'LIKE', "%{$search}%");
             });
         }
-        return $user;
+        return $query;
     }
 
     public function receivesBroadcastNotificationsOn()
     {
         return 'App.User.' . $this->id;
-    }
-
-    public function getRolesAttribute()
-    {
-        switch ($this->role) {
-            case 0:
-                return 'user';
-            case 1:
-                return 'admin';
-            case 2:
-                return 'super';
-        }
-    }
-
-
-    // Rest omitted for brevity
-
-    /**
-     * Get the identifier that will be stored in the subject claim of the JWT.
-     *
-     * @return mixed
-     */
-    public function getJWTIdentifier()
-    {
-        return $this->getKey();
-    }
-
-    /**
-     * Return a key value array, containing any custom claims to be added to the JWT.
-     *
-     * @return array
-     */
-    public function getJWTCustomClaims()
-    {
-        return [];
     }
 }

@@ -17,31 +17,31 @@ class CustomForgotPasswordController extends Controller
     {
         return Inertia::render('Auth/ForgotPassword', [
             '__postEmail' => 'forget-password.email',
-            '__login' => 'login'
+            '__login'     => 'login',
         ]);
     }
 
     public function postEmail(Request $request)
     {
         $request->validate([
-            // pastikan cek ke koneksi & tabel yang benar
-            'email' => 'required|email|exists:opis_db.users,email',
+            'email' => 'required|email|exists:users,email',
         ]);
 
         $token = Str::random(64);
 
-        DB::connection('opis_db')->table('password_resets')->insert(
-            ['email' => $request->email, 'token' => $token, 'created_at' => Carbon::now()]
-        );
+        DB::table('password_resets')->insert([
+            'email'      => $request->email,
+            'token'      => $token,
+            'created_at' => Carbon::now(),
+        ]);
 
         $details = [
             'subject' => 'Reset Password Notification',
-            'url'     => route('forget-password.reset', $token)
+            'url'     => route('forget-password.reset', $token),
         ];
 
         Mail::to($request->email)->send(new \App\Mail\ResetPasswordVerify($details));
 
-
-        return Redirect::route('login')->with('success', 'We have e-mailed your password reset link!');
+        return Redirect::route('login')->with('success', 'Link reset password telah dikirim ke email Anda.');
     }
 }

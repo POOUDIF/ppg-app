@@ -2,61 +2,72 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
-use Inertia\Inertia;
-use Illuminate\Support\Facades\Session;
-
+use App\Models\Santri;
+use App\Observers\SantriObserver;
+use Carbon\Carbon;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\UrlWindow;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Request;
-use Illuminate\Pagination\LengthAwarePaginator;
-use App\Providers\TelescopeServiceProvider;
-use Carbon\Carbon;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\ServiceProvider;
+use Inertia\Inertia;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     *
-     * @return void
-     */
     public function register()
     {
-        //
         Inertia::setRootView('app');
         $this->registerLengthAwarePaginator();
     }
 
-    /**
-     * Bootstrap any application services.
-     *
-     * @return void
-     */
     public function boot()
     {
         config(['app.locale' => 'id']);
         Carbon::setLocale('id');
-        // register observer here
-        // DLeave::observe(DLeaveObserver::class);
+        Santri::observe(SantriObserver::class);
 
-        //FLash message
+        // Flash messages
         Inertia::share('flash', function () {
             return [
                 'success' => Session::get('success'),
-                'danger' => Session::get('error'),
-                'info' => Session::get('info')
+                'error'   => Session::get('error'),
+                'info'    => Session::get('info'),
             ];
         });
 
-        // share error
-        Inertia::share([
-            'errors' => function () {
-                return Session::get('errors')
-                    ? Session::get('errors')->getBag('default')->getMessages()
-                    : (object) [];
-            },
-        ]);
+        // Validation errors
+        Inertia::share('errors', function () {
+            return Session::get('errors')
+                ? Session::get('errors')->getBag('default')->getMessages()
+                : (object) [];
+        });
+
+        // Global user info (authenticated only)
+        Inertia::share('userinfo', function () {
+            if (!Auth::check()) return null;
+
+            $user = Auth::user()->load(['role', 'config']);
+
+            return [
+                'id'           => $user->id,
+                'name'         => $user->name,
+                'email'        => $user->email,
+                'is_active'    => $user->is_active,
+                'role'         => $user->role ? [
+                    'id'    => $user->role->id,
+                    'name'  => $user->role->name,
+                    'slug'  => $user->role->slug,
+                    'level' => $user->role->level,
+                ] : null,
+                'wilayah_type' => $user->wilayah_type,
+                'wilayah_id'   => $user->wilayah_id,
+                'config'       => $user->config,
+                'is_super_admin' => $user->isSuperAdmin(),
+                'is_admin'       => $user->isAdmin(),
+            ];
+        });
     }
 
     private function registerLengthAwarePaginator()
@@ -66,26 +77,27 @@ class AppServiceProvider extends ServiceProvider
             {
                 public function only(...$attributes)
                 {
-                    return $this->transform(function ($item) use ($attributes) {
-                        return $item->only($attributes);
-                    });
+                    return $this->transform(fn($item) => $item->only($attributes));
                 }
+
                 public function transform($callback)
                 {
                     $this->items->transform($callback);
                     return $this;
                 }
+
                 public function toArray()
                 {
                     return [
-                        'data' => $this->items->toArray(),
+                        'data'  => $this->items->toArray(),
                         'links' => $this->links(),
                     ];
                 }
+
                 public function links($view = null, $data = [])
                 {
                     $this->appends(Request::except('__config'));
-                    $window = UrlWindow::make($this);
+                    $window   = UrlWindow::make($this);
                     $elements = array_filter([
                         $window['first'],
                         is_array($window['slider']) ? '...' : null,
@@ -93,31 +105,23 @@ class AppServiceProvider extends ServiceProvider
                         is_array($window['last']) ? '...' : null,
                         $window['last'],
                     ]);
+
                     return Collection::make($elements)->flatMap(function ($item) {
                         if (is_array($item)) {
-                            return Collection::make($item)->map(function ($url, $page) {
-                                return [
-                                    'url' => $url,
-                                    'label' => $page,
-                                    'active' => $this->currentPage() === $page,
-                                ];
-                            });
-                        } else {
-                            return [
-                                [
-                                    'url' => null,
-                                    'label' => '...',
-                                    'active' => false,
-                                ],
-                            ];
+                            return Collection::make($item)->map(fn($url, $page) => [
+                                'url'    => $url,
+                                'label'  => $page,
+                                'active' => $this->currentPage() === $page,
+                            ]);
                         }
+                        return [['url' => null, 'label' => '...', 'active' => false]];
                     })->prepend([
-                        'url' => $this->previousPageUrl(),
-                        'label' => 'Previous',
+                        'url'    => $this->previousPageUrl(),
+                        'label'  => 'Previous',
                         'active' => false,
                     ])->push([
-                        'url' => $this->nextPageUrl(),
-                        'label' => 'Next',
+                        'url'    => $this->nextPageUrl(),
+                        'label'  => 'Next',
                         'active' => false,
                     ]);
                 }
